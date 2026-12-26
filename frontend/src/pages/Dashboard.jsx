@@ -2,35 +2,46 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const API = "http://localhost:5000/api/todos";
-
 function Dashboard() {
     const [tasks, setTasks] = useState([]);
     const [title, setTitle] = useState("");
-    const [message, setMessage] = useState("");
+    const [filter, setFilter] = useState("all");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
     const navigate = useNavigate();
 
-    const config = () => ({
+    const API_URL = "http://localhost:5000/api/todos";
+
+    const getHeaders = () => ({
         headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`
         }
     });
 
-    const handleError = (error) => {
-        if (error.response?.status === 401) {
-            localStorage.removeItem("token");
-            navigate("/login", { replace: true });
+    const logout = () => {
+        localStorage.removeItem("token");
+        navigate("/login");
+    };
+
+    const handleError = (err) => {
+        if (err.response?.status === 401) {
+            logout();
         } else {
-            setMessage("Something went wrong");
+            setError("Something went wrong");
         }
     };
 
     const fetchTasks = async () => {
         try {
-            const response = await axios.get(API, config());
-            setTasks(response.data);
-        } catch (error) {
-            handleError(error);
+            setLoading(true);
+            const res = await axios.get(API_URL, getHeaders());
+            setTasks(res.data);
+            setError("");
+        } catch (err) {
+            handleError(err);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -38,80 +49,151 @@ function Dashboard() {
         fetchTasks();
     }, []);
 
-    const addTask = async (e) => {
-        e.preventDefault();
+    const addTask = async () => {
+        if (!title.trim()) return;
 
         try {
             await axios.post(
-                API,
-                { title, completed: false },
-                config()
+                API_URL,
+                { title: title.trim() },
+                getHeaders()
             );
 
             setTitle("");
             fetchTasks();
-        } catch (error) {
-            handleError(error);
+        } catch (err) {
+            handleError(err);
         }
     };
 
     const toggleTask = async (task) => {
         try {
             await axios.put(
-                `${API}/${task._id}`,
+                `${API_URL}/${task._id}`,
                 { completed: !task.completed },
-                config()
+                getHeaders()
             );
 
             fetchTasks();
-        } catch (error) {
-            handleError(error);
+        } catch (err) {
+            handleError(err);
+        }
+    };
+
+    const editTask = async (task) => {
+        const newTitle = prompt("Edit Task", task.title);
+
+        if (!newTitle?.trim()) return;
+
+        try {
+            await axios.put(
+                `${API_URL}/${task._id}`,
+                { title: newTitle.trim() },
+                getHeaders()
+            );
+
+            fetchTasks();
+        } catch (err) {
+            handleError(err);
         }
     };
 
     const deleteTask = async (id) => {
         try {
-            await axios.delete(`${API}/${id}`, config());
+            await axios.delete(
+                `${API_URL}/${id}`,
+                getHeaders()
+            );
+
             fetchTasks();
-        } catch (error) {
-            handleError(error);
+        } catch (err) {
+            handleError(err);
         }
     };
 
-    const logout = () => {
-        localStorage.removeItem("token");
-        navigate("/login", { replace: true });
-    };
+    const completed = tasks.filter(
+        task => task.completed
+    ).length;
+
+    const pending = tasks.length - completed;
+
+    const filteredTasks = tasks.filter(task => {
+        if (filter === "completed") return task.completed;
+        if (filter === "pending") return !task.completed;
+        return true;
+    });
 
     return (
-        <div>
-            <h2>To-Do Dashboard</h2>
+        <div style={{ padding: "30px" }}>
+            <h1>To-Do Dashboard</h1>
 
             <button onClick={logout}>Logout</button>
 
-            <form onSubmit={addTask}>
-                <input
-                    type="text"
-                    placeholder="Enter task"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    required
-                />
+            <h3>Total Tasks: {tasks.length}</h3>
+            <h3>Completed Tasks: {completed}</h3>
+            <h3>Pending Tasks: {pending}</h3>
 
-                <button type="submit">Add Task</button>
-            </form>
+            <hr />
 
-            <p>{message}</p>
+            <input
+                type="text"
+                placeholder="Enter new task"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                onKeyDown={e => {
+                    if (e.key === "Enter") addTask();
+                }}
+            />
 
-            {tasks.map((task) => (
-                <div key={task._id}>
+            <button onClick={addTask}>Add Task</button>
+
+            <hr />
+
+            <button onClick={() => setFilter("all")}>
+                All
+            </button>
+
+            <button onClick={() => setFilter("completed")}>
+                Completed
+            </button>
+
+            <button onClick={() => setFilter("pending")}>
+                Pending
+            </button>
+
+            {loading && <p>Loading tasks...</p>}
+
+            {error && <p>{error}</p>}
+
+            {!loading && filteredTasks.length === 0 && (
+                <p>No tasks found</p>
+            )}
+
+            {filteredTasks.map(task => (
+                <div
+                    key={task._id}
+                    style={{ margin: "15px 0" }}
+                >
                     <input
                         type="checkbox"
                         checked={task.completed}
                         onChange={() => toggleTask(task)}
                     />
 
-                    {task.title}
+                    <span
+                        style={{
+                            margin: "10px",
+                            textDecoration: task.completed
+                                ? "line-through"
+                                : "none"
+                        }}
+                    >
+                        {task.title}
+                    </span>
+
+                    <button onClick={() => editTask(task)}>
+                        Edit
+                    </button>
 
                     <button onClick={() => deleteTask(task._id)}>
                         Delete

@@ -1,95 +1,154 @@
 # MERN To-Do Application
 
-A full-stack To-Do Application built using MongoDB, Express.js, React.js and Node.js.
+A full-stack To-Do Application built using the MERN Stack (MongoDB, Express.js, React.js, and Node.js). Users can register, log in, and manage their personal tasks securely.
+
+## Live Demo
+
+- **Frontend:** https://todo-rest-api-1-tzpo.onrender.com
+- **Backend:** https://todo-rest-api-0g9s.onrender.com
+- **GitHub Repository:** https://github.com/gayu554/todo-rest-api
 
 ## Features
 
-- User Registration
-- User Login
+- User Registration and Login
+- Secure Password Hashing using bcrypt
 - JWT Authentication
-- Protected Dashboard
 - Add New Tasks
-- View Tasks
+- View All Tasks
 - Update Tasks
 - Delete Tasks
-- User-specific Tasks
-- Logout Functionality
+- Mark Tasks as Completed
+- Filter Tasks (All, Completed, Pending)
+- User-specific Task Management
+- Responsive Dashboard
 
 ## Technologies Used
 
-**Frontend**
+### Frontend
 - React.js
 - Vite
+- JavaScript
 - Axios
 - React Router DOM
 
-**Backend**
+### Backend
 - Node.js
 - Express.js
-- MongoDB Atlas
+- MongoDB
 - Mongoose
-- JWT
+- JSON Web Token (JWT)
 - bcryptjs
+- CORS
 
 ## Project Structure
 
-- frontend/ - React frontend
-- middleware/ - Authentication middleware
-- models/ - MongoDB models
-- routes/ - Authentication routes
-- server.js - Backend server
+```text
+todo-rest-api/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   └── App.jsx
+│   └── package.json
+│
+├── middleware/
+│   └── auth.js
+│
+├── models/
+│   ├── Todo.js
+│   └── User.js
+│
+├── routes/
+│   └── auth.js
+│
+├── server.js
+├── package.json
+├── package-lock.json
+├── .gitignore
+└── README.md
+```
 
-## Installation
+## Installation and Setup
 
-1. Clone the repository:
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/gayu554/todo-rest-api.git
-```
-
-2. Open the project folder:
-
-```bash
 cd todo-rest-api
 ```
 
-3. Install backend dependencies:
+### 2. Install Backend Dependencies
 
 ```bash
 npm install
 ```
 
-4. Create a `.env` file in the root folder:
+### 3. Configure Environment Variables
+
+Create a `.env` file in the root folder.
 
 ```env
-PORT=5000
 MONGO_URI=your_mongodb_connection_string
+PORT=5000
 JWT_SECRET=your_secret_key
 ```
 
-5. Start the backend:
+### 4. Start Backend Server
 
 ```bash
 node server.js
 ```
 
-6. Open another terminal and install frontend dependencies:
+Backend runs at:
+
+`http://localhost:5000`
+
+### 5. Install Frontend Dependencies
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Create a `.env` file inside the frontend folder:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+### 6. Start Frontend
+
+```bash
 npm run dev
 ```
 
-## Application URLs
+Open the local URL displayed by Vite in your browser.
 
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
+## API Endpoints
 
-## GitHub Repository
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register user |
+| POST | `/api/auth/login` | Login user |
+| GET | `/api/todos` | Get user tasks |
+| POST | `/api/todos` | Create task |
+| PUT | `/api/todos/:id` | Update task |
+| DELETE | `/api/todos/:id` | Delete task |
 
-https://github.com/gayu554/todo-rest-api
+## Deployment
+
+- Frontend deployed using Render Static Site.
+- Backend deployed using Render Web Service.
+- Database hosted on MongoDB Atlas.
 
 ## Author
 
+**Gayatri**
+
 GitHub: https://github.com/gayu554
+
+## Conclusion
+
+This project demonstrates full-stack web development using the MERN stack. It provides secure user authentication and task management functionality with a React frontend, Node.js backend, and MongoDB database.
